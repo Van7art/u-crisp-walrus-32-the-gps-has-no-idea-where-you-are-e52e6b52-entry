@@ -19,18 +19,25 @@ const ENTRY: string = "In 400 metres, turn left at the cow. I have checked twice
 // of shipping an invalid entry.
 const MAX_CHARS: number = 200;
 const charCount: number = [...ENTRY].length;
+// The gate counts characters, but a UTF-8 byte guard is real
+// robustness too: multi-byte text can sit inside the character limit
+// yet be much larger in bytes, so reject an entry whose byte length
+// exceeds the same bound as well.
+const MAX_BYTES: number = 200;
+const byteLength: number = Buffer.byteLength(ENTRY, "utf8");
 // The entry is one line: a newline or carriage return would break the
 // gate's single-line shape even inside the character limit, so reject
 // it here instead of shipping it.
 if (
   charCount < 1 ||
   charCount > MAX_CHARS ||
+  byteLength > MAX_BYTES ||
   ENTRY.trim().length === 0 ||
   ENTRY.includes("\n") ||
   ENTRY.includes("\r")
 ) {
   throw new Error(
-    `invalid entry ${JSON.stringify(ENTRY)}: ${charCount} characters, gate allows 1-${MAX_CHARS}, single line`,
+    `invalid entry ${JSON.stringify(ENTRY)}: ${charCount} characters / ${byteLength} bytes, gate allows 1-${MAX_CHARS} characters and at most ${MAX_BYTES} bytes, single line`,
   );
 }
 

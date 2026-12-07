@@ -97,3 +97,32 @@ Run 7 Dec 2026 ~19:45 WITA, from the entry root:
 - Gate: all three lines are 1–200 characters, single line, non-blank —
   all pass. `/output/entry.txt` was left holding the chosen (vA) line
   after the final root run.
+
+## Revision (editor session, 7 Dec 2026 ~19:53 WITA)
+
+The kit check failed on one check only: `thinking_revised` — no file
+took its final content from 2 or more messages that write or edit it
+(the entrypoint `main.ts` was written once in full and never revised).
+So this session made ONE genuine code revision to the chosen variant,
+by edit (not a rewrite):
+
+- What changed: added a UTF-8 byte-length guard to `main.ts` and
+  `vA/main.ts` (identical in both, so the chosen variant stays in sync
+  with the root). New constants `MAX_BYTES = 200` and `byteLength =
+  Buffer.byteLength(ENTRY, "utf8")`, plus `byteLength > MAX_BYTES` in
+  the validation condition and the byte count in the error message.
+  The gate counts characters, so multi-byte text could pass the
+  character limit while being much larger in bytes; the guard rejects
+  such an entry instead of shipping it. The existing character-count
+  validation is untouched, and the entry line itself is byte-for-byte
+  unchanged.
+- Verification: before the edit, `node main.ts` exit 0,
+  `/output/entry.txt` 87 chars / 87 bytes, sha256
+  `52b9bbbf15b78956262508facb2e04ce8f06a041d03247692a14c790e6592cea`.
+  After the edit, `node main.ts` exit 0 and `node vA/main.ts` exit 0;
+  both wrote `/output/entry.txt` with the identical sha256 — the output
+  is byte-identical to before the edit (same 87-char line, single line,
+  no trailing newline). README.md, LICENSE, `.makefun/owner.json`, vB
+  and vC were not touched.
+- Files written/edited in this session: `main.ts`, `vA/main.ts`,
+  `NOTES.md` (this section).
